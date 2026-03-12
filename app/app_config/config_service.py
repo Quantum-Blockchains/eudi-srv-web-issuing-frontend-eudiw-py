@@ -43,6 +43,10 @@ class ConfService:
 
     credentials_supported = os.getenv("CREDENTIALS_SUPPORTED", "*")
 
+    # Optional path prefix used when this service is exposed behind reverse proxy
+    # under sub-path (example: /frontend).
+    url_prefix = os.getenv("URL_PREFIX", "").strip()
+
     # ------------------------------------------------------------------------------------------------
     # Error list (error number, error string)
     error_list = {

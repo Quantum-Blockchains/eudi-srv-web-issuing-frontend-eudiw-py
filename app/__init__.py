@@ -51,6 +51,30 @@ openid_metadata: Dict[str, Any] = {}
 oauth_metadata: Dict[str, Any] = {}
 
 
+class URLPrefixMiddleware:
+    """Set SCRIPT_NAME for deployments mounted under a URL prefix."""
+
+    def __init__(self, app, prefix: str):
+        self.app = app
+        self.prefix = prefix
+
+    def __call__(self, environ, start_response):
+        if not self.prefix:
+            return self.app(environ, start_response)
+
+        path_info = environ.get("PATH_INFO", "")
+        environ["SCRIPT_NAME"] = self.prefix
+
+        # Support both proxy modes:
+        # 1) proxy already strips prefix before forwarding
+        # 2) proxy forwards full prefixed path
+        if path_info.startswith(self.prefix):
+            trimmed = path_info[len(self.prefix) :]
+            environ["PATH_INFO"] = trimmed if trimmed else "/"
+
+        return self.app(environ, start_response)
+
+
 def replace_domain(
     obj: Union[Dict[str, Any], List[Any], str, Any], old: str, new: str
 ) -> Union[Dict[str, Any], List[Any], str, Any]:
@@ -241,6 +265,14 @@ def create_app(test_config=None):
 
     # CORS is a mechanism implemented by browsers to block requests from domains other than the server's one.
     CORS(app, supports_credentials=True)
+
+    prefix = cfgserv.url_prefix
+    if prefix:
+        if not prefix.startswith("/"):
+            prefix = f"/{prefix}"
+        prefix = prefix.rstrip("/") or "/"
+        app.wsgi_app = URLPrefixMiddleware(app.wsgi_app, prefix)
+        app.config["APPLICATION_ROOT"] = prefix
 
     cfgserv.app_logger.info(" - DEBUG - FLASK started")
 
