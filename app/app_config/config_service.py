@@ -102,3 +102,7 @@ class ConfService:
 
     max_time_data = 5  # maximum minutes allowed for saved information
     schedule_check = 5  # minutes, where every x time the code runs to check the time the data was created
+
+    lei_api_base_url = "https://lei.info"
+
+    form_expiry = 1440

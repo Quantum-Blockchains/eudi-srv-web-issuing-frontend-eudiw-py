@@ -46,6 +46,9 @@ def display_auth_method():
         country_selection = data_payload.get("country_selection")
         cfgservice.app_logger.info(f"country_selection: {country_selection}")
 
+        lei_lookup = data_payload.get("lei_lookup")
+        cfgservice.app_logger.info(f"lei_lookup: {lei_lookup}")
+
         redirect_url = data_payload.get("redirect_url")
         cfgservice.app_logger.info(f"redirect_url: {redirect_url}")
 
@@ -53,7 +56,29 @@ def display_auth_method():
             "misc/auth_method.html",
             pid_auth=pid_auth,
             country_selection=country_selection,
+            lei_lookup=lei_lookup,
+            error=data_payload.get("error", ""),
             redirect_url=redirect_url,
+        )
+
+    return jsonify({"status": "error", "message": "Payload not found"}), 400
+
+
+@frontend.route("/display_lei", methods=["POST"])
+def display_lei():
+    raw_json_string = request.form.get("payload")
+
+    if raw_json_string:
+        try:
+            data_payload = json.loads(raw_json_string)
+        except json.JSONDecodeError:
+            return jsonify({"status": "error", "message": "Invalid JSON payload"}), 400
+
+        return render_template(
+            "dynamic/lei-form.html",
+            redirect_url=data_payload.get("redirect_url"),
+            error=data_payload.get("error", ""),
+            lei=data_payload.get("lei", ""),
         )
 
     return jsonify({"status": "error", "message": "Payload not found"}), 400
@@ -136,12 +161,28 @@ def display_authorization():
         cfgservice.app_logger.info(f"presentation_data: {presentation_data}")
         redirect_url = data_payload.get("redirect_url")
         cfgservice.app_logger.info(f"redirect_url: {redirect_url}")
+        error = data_payload.get("error", "")
+        work_email = data_payload.get("work_email", "")
+        authorization_requires_email = data_payload.get(
+            "authorization_requires_email", False
+        )
+        company_name = data_payload.get("company_name", "")
+        otp_sent = data_payload.get("otp_sent", False)
+        otp_code = data_payload.get("otp_code", "")
+        info_message = data_payload.get("info_message", "")
 
         return render_template(
             "dynamic/form_authorize.html",
             presentation_data=presentation_data,
             user_id=session_id,
             redirect_url=redirect_url,
+            error=error,
+            work_email=work_email,
+            authorization_requires_email=authorization_requires_email,
+            company_name=company_name,
+            otp_sent=otp_sent,
+            otp_code=otp_code,
+            info_message=info_message,
         )
 
     return jsonify({"status": "error", "message": "Payload not found"}), 400

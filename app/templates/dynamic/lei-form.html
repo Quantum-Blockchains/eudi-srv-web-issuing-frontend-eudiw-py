@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" />
+    <meta name="Title" content="LEI Lookup" />
+    <meta name="Keywords" content="EUDI Wallet, LEI, Credential" />
+    <meta name="Description" content="LEI lookup for EUDI Wallet" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/vnd.microsoft.icon" />
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.gif') }}" type="image/gif" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}" />
+    <link href="{{ url_for('static', filename='bootstrap-3.4.1-dist/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ url_for('static', filename='css/stylesheets/custom/custom_en_9.7.1.20.1679559965505.css') }}" media="all" rel="stylesheet" type="text/css" />
+    <title>LEI Lookup</title>
+</head>
+
+<body id="responsive-main-nav1">
+    <div class="main container-fluid">
+        <header role="banner" class="main-header">
+            <div class="container">
+                <div class="row">
+                    <img src="{{url_for('static', filename='ic-logo.svg')}}">
+                </div>
+            </div>
+        </header>
+        <div role="main" class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h1>LEI Lookup</h1>
+                    <div id="content" class="content-wrap1 content-center col-md-6 col-sm-7">
+                        {% if error %}
+                            <p id="error_auth">{{ error }}</p>
+                        {% endif %}
+                        <h2>Enter a Legal Entity Identifier</h2>
+                        <form method="post" action="{{redirect_url}}" accept-charset="UTF-8" enctype="application/x-www-form-urlencoded;charset=UTF-8" autocapitalize="off" spellcheck="false">
+                            <div class="form-group">
+                                <label for="lei">LEI</label>
+                                <input id="lei" type="text" class="form-control" name="lei" value="{{ lei if lei else '' }}" placeholder="5493001KJTIIGC8Y1R12" required>
+                            </div>
+                            <span class="more-submit">
+                                <input type="submit" name="proceed" value="Lookup" class="btn btn-primary" title="Lookup" />
+                                <input type="submit" name="Cancelled" value="Cancel" class="btn btn-cancel btn-alternate cancellable" title="Cancel" />
+                            </span>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

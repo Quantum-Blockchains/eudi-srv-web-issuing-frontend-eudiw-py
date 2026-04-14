@@ -80,9 +80,15 @@
         <!-- Header Section  -->
         <div class="space-y-2 mb-8">
             <p class="text-sm font-semibold uppercase tracking-wider text-gray-500">Test Issuer</p>
-            <h1 class="font-pf text-4xl font-bold text-gray-800">Review & Send</h1>
+            <h1 class="font-pf text-4xl font-bold text-gray-800">
+                {% if authorization_requires_email %}Review & Verify{% else %}Review & Send{% endif %}
+            </h1>
             <p class="font-pf text-base text-gray-600">
+                {% if authorization_requires_email %}
+                Please review the selected attributes and enter your employee email before the OTP verification step.
+                {% else %}
                 Please review the selected attributes before sending to the EudiWallet demo app.
+                {% endif %}
             </p>
         </div>
 
@@ -117,11 +123,84 @@
 
             <!-- Action Buttons -->
             <div class="mt-auto pt-8">
+                {% if info_message %}
+                <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                    {{ info_message }}
+                </div>
+                {% endif %}
+
+                {% if error %}
+                <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                {% if authorization_requires_email %}
+                <div class="mb-6">
+                    <label for="employee_email" class="font-pf mb-2 block font-bold text-custom-gray">
+                        Employee email
+                    </label>
+                    <input
+                        id="employee_email"
+                        name="employee_email"
+                        type="email"
+                        required
+                        value="{{ work_email }}"
+                        placeholder="name@company.com"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 text-base text-gray-800 shadow-sm focus:border-blue-900 focus:outline-none"
+                    >
+                    {% if company_name %}
+                    <p class="mt-2 text-sm text-gray-500">
+                        Use a company email related to {{ company_name }}.
+                    </p>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if authorization_requires_email and otp_sent %}
+                <div class="mb-6">
+                    <label for="otp_code" class="font-pf mb-2 block font-bold text-custom-gray">
+                        Verification code
+                    </label>
+                    <input
+                        id="otp_code"
+                        name="otp_code"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        required
+                        value="{{ otp_code }}"
+                        placeholder="Enter the 6-digit code"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 text-base text-gray-800 shadow-sm focus:border-blue-900 focus:outline-none"
+                    >
+                </div>
+                {% endif %}
+
                 <div class="flex flex-col gap-2 items-center">
+                    {% if authorization_requires_email %}
+                        {% if otp_sent %}
+                        <button type="submit" name="proceed"
+                            class="w-full bg-blue-900 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-blue-800 transition-colors">
+                            Authorize
+                        </button>
+                        <button type="submit" name="resend"
+                            formnovalidate
+                            class="w-full border border-blue-900 text-blue-900 font-semibold py-3 rounded-lg shadow-sm hover:bg-blue-50 transition-colors">
+                            Send again
+                        </button>
+                        {% else %}
+                        <button type="submit" name="send"
+                            class="w-full bg-blue-900 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-blue-800 transition-colors">
+                            Send
+                        </button>
+                        {% endif %}
+                    {% else %}
                     <button type="submit" name="proceed"
                         class="w-full bg-blue-900 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-blue-800 transition-colors">
                         Authorize
                     </button>
+                    {% endif %}
                     <button type="button" name="Cancelled"
                         class="w-full border-gray-400 text-gray-500 font-semibold py-2 rounded-lg"
                         onclick="window.history.back();">

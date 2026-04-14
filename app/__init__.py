@@ -246,6 +246,10 @@ def create_app(test_config=None):
 
     print(app.url_map)
 
+    # Data storage for form submissions (user_id -> form data)
+    global form_dynamic_data
+    form_dynamic_data = {}
+
     return app
 
 

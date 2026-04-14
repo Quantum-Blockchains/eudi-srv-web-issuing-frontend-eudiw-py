@@ -66,3 +66,36 @@ def b64url_decode(data: str) -> bytes:
     """Decode base64url encoded data with proper padding."""
     padding = "=" * (-len(data) % 4)
     return base64.urlsafe_b64decode(data + padding)
+
+
+def generate_unique_id():
+    """Function to generate a random uuid"""
+    return str(uuid.uuid4())
+
+
+def vct2id(vct):
+    credentialsSupported = oidc_metadata["credential_configurations_supported"]
+    for credential in credentialsSupported:
+        if (
+            "vct" in credentialsSupported[credential]
+            and credentialsSupported[credential]["vct"] == vct
+        ):
+            return credential
+
+
+def scope2details(scope):
+    credentialsSupported = oidc_metadata["credential_configurations_supported"]
+    configuration_ids = []
+    if "openid" not in scope:
+        configuration_ids.append("openid")
+
+    for item in scope:
+        if item != "openid":
+            for credential in credentialsSupported:
+                if "scope" in credentialsSupported[credential]:
+                    if credentialsSupported[credential]["scope"] == item:
+                        configuration_ids.append(
+                            {"credential_configuration_id": credential}
+                        )
+
+    return configuration_ids
